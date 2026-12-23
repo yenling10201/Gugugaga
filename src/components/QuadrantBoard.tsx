@@ -6,21 +6,25 @@ import { QuadrantColumn } from './QuadrantColumn';
 export interface QuadrantBoardProps {
   activeTasksByQuadrant: Record<QuadrantId, Task[]>;
   todayDate: string;
+  isFiltering?: boolean;
   onAddClick: (quadrant: QuadrantId) => void;
   onComplete: (id: string) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
   onMove: (id: string, targetQuadrant: QuadrantId) => void;
+  onTagClick?: (tag: string) => void;
 }
 
 export function QuadrantBoard({
   activeTasksByQuadrant,
   todayDate,
+  isFiltering = false,
   onAddClick,
   onComplete,
   onEdit,
   onDelete,
   onMove,
+  onTagClick,
 }: QuadrantBoardProps) {
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
 
@@ -36,6 +40,7 @@ export function QuadrantBoard({
           tasks={activeTasksByQuadrant[quadrant.id]}
           todayDate={todayDate}
           draggingTaskId={draggingTaskId}
+          isFiltering={isFiltering}
           onAddClick={onAddClick}
           onComplete={onComplete}
           onEdit={onEdit}
@@ -43,6 +48,7 @@ export function QuadrantBoard({
           onMove={onMove}
           onDragStart={setDraggingTaskId}
           onDragEnd={() => setDraggingTaskId(null)}
+          onTagClick={onTagClick}
         />
       ))}
     </div>

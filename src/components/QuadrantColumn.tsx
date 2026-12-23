@@ -16,6 +16,8 @@ export interface QuadrantColumnProps {
   onMove: (id: string, targetQuadrant: QuadrantId) => void;
   onDragStart: (taskId: string) => void;
   onDragEnd: () => void;
+  isFiltering?: boolean;
+  onTagClick?: (tag: string) => void;
 }
 
 export function QuadrantColumn({
@@ -30,6 +32,8 @@ export function QuadrantColumn({
   onMove,
   onDragStart,
   onDragEnd,
+  isFiltering = false,
+  onTagClick,
 }: QuadrantColumnProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const dragDepthRef = useRef(0);
@@ -138,9 +142,11 @@ export function QuadrantColumn({
             <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
               {isDragOver
                 ? `放開以移至 ${quadrant.code}（${quadrant.actionLabel}）`
-                : '目前沒有待辦事項'}
+                : isFiltering
+                  ? '沒有符合目前篩選條件的任務'
+                  : '目前沒有待辦事項'}
             </p>
-            {!isDragOver && (
+            {!isDragOver && !isFiltering && (
               <button
                 type="button"
                 onClick={() => onAddClick(quadrant.id)}
@@ -164,6 +170,7 @@ export function QuadrantColumn({
               onMove={onMove}
               onDragStart={onDragStart}
               onDragEnd={onDragEnd}
+              onTagClick={onTagClick}
             />
           ))
         )}
