@@ -1,0 +1,140 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: /tasks/{taskId}
+// Document ID: client-generated task ID (UUID or task-* identifier)
+// Fields (all 10 required, no extraneous fields permitted):
+//   - ownerId: string (required, immutable after create, size 1..128) - Firebase Auth UID of the task owner
+//   - title: string (required, size 1..200) - Short task title
+//   - notes: string (required, size 0..2000) - Optional task notes or next steps (empty string when unset)
+//   - quadrant: string (required, enum: 'q1' | 'q2' | 'q3' | 'q4') - Eisenhower Matrix quadrant
+//   - dueDate: string | null (required, null or size 10 matching ^[0-9]{4}-[0-9]{2}-[0-9]{2}$) - Local calendar date
+//   - tags: list (required, size <= 20) - Normalized task tags
+//   - status: string (required, enum: 'active' | 'completed') - Task lifecycle state
+//   - createdAt: string (required, immutable after create, size 1..64) - ISO 8601 creation timestamp
+//   - updatedAt: string (required, size 1..64) - ISO 8601 last modification timestamp
+//   - completedAt: string | null (required; null when status == 'active', string size 1..64 when status == 'completed')
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+//
+// Collection: /tasks/{taskId}
+//   - get: authenticated owner only (resource.data.ownerId == request.auth.uid)
+//   - list: authenticated owner only (resource.data.ownerId == request.auth.uid; aligns with where('ownerId', '==', uid))
+//   - create: authenticated user creating own document (request.resource.data.ownerId == request.auth.uid) with valid schema
+//   - update: authenticated owner only (resource.data.ownerId == request.auth.uid), immutable ['ownerId', 'createdAt'],
+//             mutable ['title', 'notes', 'quadrant', 'dueDate', 'tags', 'status', 'updatedAt', 'completedAt'], valid schema
+//   - delete: authenticated owner only (resource.data.ownerId == request.auth.uid)
+//
+// All other paths: denied by default.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isValidList(value, maxSize) {
+      return value is list && value.size() <= maxSize;
+    }
+
+    function isValidDueDate(value) {
+      return value == null
+        || (value is string
+            && value.size() == 10
+            && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    function isValidCompletedAt(status, value) {
+      return (status == 'active' && value == null)
+        || (status == 'completed' && isValidString(value, 1, 64));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidTask(data) {
+      let requiredFields = [
+        'ownerId',
+        'title',
+        'notes',
+        'quadrant',
+        'dueDate',
+        'tags',
+        'status',
+        'createdAt',
+        'updatedAt',
+        'completedAt'
+      ];
+
+      return hasRequiredFields(data, requiredFields)
+        && hasOnlyAllowedFields(data, requiredFields)
+        && isValidString(data.ownerId, 1, 128)
+        && isValidString(data.title, 1, 200)
+        && isValidString(data.notes, 0, 2000)
+        && data.quadrant is string
+        && data.quadrant in ['q1', 'q2', 'q3', 'q4']
+        && isValidDueDate(data.dueDate)
+        && isValidList(data.tags, 20)
+        && data.status is string
+        && data.status in ['active', 'completed']
+        && isValidString(data.createdAt, 1, 64)
+        && isValidString(data.updatedAt, 1, 64)
+        && isValidCompletedAt(data.status, data.completedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /tasks/{taskId} {
+      allow get, list: if isDocOwner();
+
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidTask(request.resource.data);
+
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidTask(request.resource.data);
+
+      allow delete: if isDocOwner();
+    }
+
+    // Default deny for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

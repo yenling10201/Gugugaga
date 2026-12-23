@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { AuthSyncBanner } from './components/AuthSyncBanner';
 import { CompletedDrawer } from './components/CompletedDrawer';
 import { FilterBar } from './components/FilterBar';
 import { HeaderBar } from './components/HeaderBar';
@@ -9,10 +9,23 @@ import { TaskFormModal } from './components/TaskFormModal';
 import { UndoToast } from './components/UndoToast';
 import { DEFAULT_TASK_FILTER } from './domain/taskOps';
 import type { QuadrantId, Task, TaskDraft, TaskFilter } from './domain/types';
-import { useTaskBoard } from './hooks/useTaskBoard';
+import { useAuth, type AuthController } from './hooks/useAuth';
+import { useCloudSyncBoard } from './hooks/useCloudSyncBoard';
 import { useTheme } from './hooks/useTheme';
+import type { CloudTaskRepository } from './storage/firestoreTaskRepository';
 
-export function App() {
+export interface AppProps {
+  authController?: AuthController;
+  repository?: CloudTaskRepository;
+}
+
+function AppShell({
+  auth,
+  repository,
+}: {
+  auth: AuthController;
+  repository?: CloudTaskRepository;
+}) {
   const [filter, setFilter] = useState<TaskFilter>(DEFAULT_TASK_FILTER);
   const [showStats, setShowStats] = useState(false);
   const [completedOpen, setCompletedOpen] = useState(false);
@@ -23,7 +36,10 @@ export function App() {
 
   const { theme, toggleTheme } = useTheme();
   const {
-    isSampleData,
+    tasks,
+    isPreviewMode,
+    isCloudSyncing,
+    syncError,
     todayDate,
     activeTasksByQuadrant,
     completedTasks,
@@ -37,10 +53,11 @@ export function App() {
     restoreTask,
     deleteTask,
     clearCompleted,
-    clearSampleData,
+    seedSampleTasksToCloud,
     undoLastAction,
     dismissUndo,
-  } = useTaskBoard(filter);
+    clearSyncError,
+  } = useCloudSyncBoard(auth, filter, { repository });
 
   const isFiltering =
     filter.query.trim().length > 0 ||
@@ -75,9 +92,9 @@ export function App() {
 
   const handleSubmitTask = (draft: TaskDraft, editingId?: string) => {
     if (editingId) {
-      updateTask(editingId, draft);
+      void updateTask(editingId, draft);
     } else {
-      addTask(draft);
+      void addTask(draft);
     }
   };
 
@@ -94,6 +111,8 @@ export function App() {
         stats={stats}
         theme={theme}
         showStats={showStats}
+        auth={auth}
+        isCloudSyncing={isCloudSyncing}
         onToggleStats={() => setShowStats((prev) => !prev)}
         onOpenCompleted={() => setCompletedOpen(true)}
         onToggleTheme={toggleTheme}
@@ -101,29 +120,17 @@ export function App() {
       />
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 pt-5 pb-20 sm:px-6">
-        {isSampleData && (
-          <div
-            role="status"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200/90 bg-white px-4 py-3 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-stone-800 dark:bg-[#191b1f]"
-          >
-            <div className="flex items-center gap-2 text-stone-700 dark:text-stone-200">
-              <Sparkles
-                className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
-                aria-hidden="true"
-              />
-              <span>
-                已為你載入 4 筆示範任務（每象限 1 筆），可以直接拖拉分類、勾選完成或一鍵清空開始使用。
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={clearSampleData}
-              className="shrink-0 rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
-            >
-              一鍵清空範例
-            </button>
-          </div>
-        )}
+        <AuthSyncBanner
+          auth={auth}
+          isPreviewMode={isPreviewMode}
+          isCloudSyncing={isCloudSyncing}
+          totalTasks={tasks.length}
+          syncError={syncError}
+          onSeedSamples={() => {
+            void seedSampleTasksToCloud();
+          }}
+          onClearSyncError={clearSyncError}
+        />
 
         {showStats && <StatsPanel stats={stats} />}
 
@@ -141,10 +148,16 @@ export function App() {
           todayDate={todayDate}
           isFiltering={isFiltering}
           onAddClick={openCreateModal}
-          onComplete={completeTask}
+          onComplete={(id) => {
+            void completeTask(id);
+          }}
           onEdit={openEditModal}
-          onDelete={deleteTask}
-          onMove={moveTask}
+          onDelete={(id) => {
+            void deleteTask(id);
+          }}
+          onMove={(id, target) => {
+            void moveTask(id, target);
+          }}
           onTagClick={handleTagClick}
         />
       </main>
@@ -161,18 +174,38 @@ export function App() {
         isOpen={completedOpen}
         tasks={completedTasks}
         onClose={() => setCompletedOpen(false)}
-        onRestore={restoreTask}
-        onDelete={deleteTask}
-        onClearAll={clearCompleted}
+        onRestore={(id) => {
+          void restoreTask(id);
+        }}
+        onDelete={(id) => {
+          void deleteTask(id);
+        }}
+        onClearAll={() => {
+          void clearCompleted();
+        }}
       />
 
       <UndoToast
         entry={latestUndo}
-        onUndo={undoLastAction}
+        onUndo={() => {
+          void undoLastAction();
+        }}
         onDismiss={dismissUndo}
       />
     </div>
   );
+}
+
+function DefaultAuthApp({ repository }: { repository?: CloudTaskRepository }) {
+  const auth = useAuth();
+  return <AppShell auth={auth} repository={repository} />;
+}
+
+export function App({ authController, repository }: AppProps = {}) {
+  if (authController) {
+    return <AppShell auth={authController} repository={repository} />;
+  }
+  return <DefaultAuthApp repository={repository} />;
 }
 
 export default App;

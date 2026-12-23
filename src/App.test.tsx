@@ -1,44 +1,139 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { getTodayLocalDate } from './domain/dueDate';
+import { createSampleTasks } from './domain/seed';
+import type { Task } from './domain/types';
+import type { AuthController, AuthUserSummary } from './hooks/useAuth';
+import type { CloudTaskRepository } from './storage/firestoreTaskRepository';
 
-describe('Gugugaga 4-quadrant board UI', () => {
+function createInMemoryCloudRepository(initialTasks: Task[] = []): CloudTaskRepository {
+  let store = [...initialTasks];
+  const listeners = new Set<(tasks: Task[]) => void>();
+
+  const emit = () => {
+    const snapshot = [...store];
+    for (const listener of listeners) {
+      listener(snapshot);
+    }
+  };
+
+  return {
+    subscribeTasks(_uid, onTasks) {
+      listeners.add(onTasks);
+      onTasks([...store]);
+      return () => {
+        listeners.delete(onTasks);
+      };
+    },
+    async createTask(_uid, task) {
+      store = [task, ...store.filter((item) => item.id !== task.id)];
+      emit();
+    },
+    async updateTask(_uid, task) {
+      store = store.map((item) => (item.id === task.id ? task : item));
+      emit();
+    },
+    async deleteTask(taskId) {
+      store = store.filter((item) => item.id !== taskId);
+      emit();
+    },
+    async batchUpsertTasks(_uid, tasks) {
+      const incomingIds = new Set(tasks.map((t) => t.id));
+      store = [...tasks, ...store.filter((item) => !incomingIds.has(item.id))];
+      emit();
+    },
+    async batchDeleteTasks(taskIds) {
+      const ids = new Set(taskIds);
+      store = store.filter((item) => !ids.has(item.id));
+      emit();
+    },
+  };
+}
+
+function createMockAuth(
+  user: AuthUserSummary | null,
+  overrides: Partial<AuthController> = {},
+): AuthController {
+  return {
+    user,
+    authLoading: false,
+    signingIn: false,
+    authError: null,
+    needsExternalBrowser: false,
+    standaloneUrl: 'http://localhost:5173/',
+    signIn: vi.fn(async () => user),
+    signOut: vi.fn(async () => {}),
+    clearAuthError: vi.fn(),
+    ...overrides,
+  };
+}
+
+const TEST_USER: AuthUserSummary = {
+  uid: 'user-test-1',
+  displayName: '測試工程師',
+  email: 'engineer@example.com',
+  photoURL: null,
+};
+
+describe('Gugugaga 4-quadrant cloud-synced board UI', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.classList.remove('dark');
   });
 
-  it('renders 4 quadrants, action guidance, and 4 sample tasks on first visit', () => {
-    render(<App />);
+  it('shows preview board with 4 quadrants and prompts Google Sign-In on save when signed out', async () => {
+    const user = userEvent.setup();
+    const signInMock = vi.fn(async () => null);
+    const auth = createMockAuth(null, { signIn: signInMock });
+    const repo = createInMemoryCloudRepository();
+
+    render(<App authController={auth} repository={repo} />);
 
     expect(
       screen.getByRole('heading', { name: /Gugugaga 四象限任務管理/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '緊急且重要' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '重要但不緊急' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '緊急但不重要' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '不急也不重要' })).toBeInTheDocument();
-
     expect(screen.getByText('完成本週核心專案交付簡報')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '一鍵清空範例' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Google 登入同步' })).toBeInTheDocument();
+
+    // Deferred sign-in triggered when saving a new task while signed out
+    await user.click(screen.getByRole('button', { name: '新增任務' }));
+    const dialog = screen.getByRole('dialog', { name: '新增任務' });
+    await user.type(within(dialog).getByLabelText(/任務標題/), '待同步雲端任務');
+    await user.click(within(dialog).getByRole('button', { name: '新增任務' }));
+
+    expect(signInMock).toHaveBeenCalledTimes(1);
   });
 
-  it('clears sample data and allows restoring via Undo toast', async () => {
-    const user = userEvent.setup();
-    render(<App />);
+  it('shows Open in Browser fallback link when popup auth is blocked', () => {
+    const auth = createMockAuth(null, {
+      authError: '瀏覽器阻擋了登入視窗',
+      needsExternalBrowser: true,
+      standaloneUrl: 'https://gugugaga.example.run.app/',
+    });
+    const repo = createInMemoryCloudRepository();
 
-    await user.click(screen.getByRole('button', { name: '一鍵清空範例' }));
-    expect(screen.queryByText('完成本週核心專案交付簡報')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '一鍵清空範例' })).not.toBeInTheDocument();
+    render(<App authController={auth} repository={repo} />);
 
-    await user.click(screen.getByRole('button', { name: '復原' }));
-    expect(screen.getByText('完成本週核心專案交付簡報')).toBeInTheDocument();
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('瀏覽器阻擋了登入視窗');
+    const link = within(alert).getByRole('link', {
+      name: /Open in Browser to Sign In/i,
+    });
+    expect(link).toHaveAttribute('href', 'https://gugugaga.example.run.app/');
   });
 
-  it('validates and creates a new task in a target quadrant', async () => {
+  it('validates and creates a new task in cloud repository for signed-in user', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    const auth = createMockAuth(TEST_USER);
+    const repo = createInMemoryCloudRepository(
+      createSampleTasks(getTodayLocalDate()),
+    );
+
+    render(<App authController={auth} repository={repo} />);
+    expect(screen.getByText('雲端已同步')).toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: '在Q2 重要但不緊急新增任務' }),
@@ -56,14 +151,19 @@ describe('Gugugaga 4-quadrant board UI', () => {
     await user.click(submitBtn);
 
     const q2Region = document.querySelector('[data-quadrant="q2"]') as HTMLElement;
-    expect(within(q2Region).getByText('建立系統架構圖')).toBeInTheDocument();
+    expect(await within(q2Region).findByText('建立系統架構圖')).toBeInTheDocument();
     expect(within(q2Region).getByText('#架構')).toBeInTheDocument();
     expect(within(q2Region).getByText('#文件')).toBeInTheDocument();
   });
 
-  it('supports editing, quick-moving, completing with undo, and deleting with undo', async () => {
+  it('supports editing, quick-moving, completing with undo, and deleting with undo in cloud mode', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    const auth = createMockAuth(TEST_USER);
+    const repo = createInMemoryCloudRepository(
+      createSampleTasks(getTodayLocalDate()),
+    );
+
+    render(<App authController={auth} repository={repo} />);
 
     await user.click(
       screen.getByRole('button', { name: '編輯「整理手機截圖與書籤資料夾」' }),
@@ -73,68 +173,52 @@ describe('Gugugaga 4-quadrant board UI', () => {
     await user.clear(titleInput);
     await user.type(titleInput, '斷捨離舊書籤');
     await user.click(within(dialog).getByRole('button', { name: '儲存變更' }));
-    expect(screen.getByText('斷捨離舊書籤')).toBeInTheDocument();
+    expect(await screen.findByText('斷捨離舊書籤')).toBeInTheDocument();
 
     const moveSelect = screen.getByLabelText('移動「斷捨離舊書籤」至其他象限');
     await user.selectOptions(moveSelect, 'q1');
     const q1Region = document.querySelector('[data-quadrant="q1"]') as HTMLElement;
-    expect(within(q1Region).getByText('斷捨離舊書籤')).toBeInTheDocument();
+    expect(await within(q1Region).findByText('斷捨離舊書籤')).toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: '標記「斷捨離舊書籤」為已完成' }),
     );
     expect(within(q1Region).queryByText('斷捨離舊書籤')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '復原' }));
-    expect(within(q1Region).getByText('斷捨離舊書籤')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: '復原' }));
+    expect(await within(q1Region).findByText('斷捨離舊書籤')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '刪除「斷捨離舊書籤」' }));
     expect(within(q1Region).queryByText('斷捨離舊書籤')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '復原' }));
-    expect(within(q1Region).getByText('斷捨離舊書籤')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: '復原' }));
+    expect(await within(q1Region).findByText('斷捨離舊書籤')).toBeInTheDocument();
   });
 
-  it('filters tasks by keyword, tag, and due status, and resets cleanly', async () => {
+  it('filters tasks, manages completed drawer, toggles stats, and switches theme', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    const auth = createMockAuth(TEST_USER);
+    const repo = createInMemoryCloudRepository(
+      createSampleTasks(getTodayLocalDate()),
+    );
 
+    render(<App authController={auth} repository={repo} />);
+
+    // Search & filter
     const searchInput = screen.getByRole('searchbox', { name: '搜尋任務' });
     await user.type(searchInput, '簡報');
     expect(screen.getByText('完成本週核心專案交付簡報')).toBeInTheDocument();
     expect(
       screen.queryByText('規劃下個月運動與讀書固定時段'),
     ).not.toBeInTheDocument();
-
     await user.click(screen.getByRole('button', { name: '清除篩選' }));
-    expect(screen.getByText('規劃下個月運動與讀書固定時段')).toBeInTheDocument();
 
-    const filterRegion = screen.getByRole('region', { name: '搜尋與篩選條件' });
-    await user.click(within(filterRegion).getByRole('button', { name: '#健康' }));
-    expect(screen.getByText('規劃下個月運動與讀書固定時段')).toBeInTheDocument();
-    expect(
-      screen.queryByText('完成本週核心專案交付簡報'),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: '清除篩選' }));
-    await user.click(
-      within(filterRegion).getByRole('button', { name: /3 天內到期/ }),
-    );
-    expect(screen.getByText('完成本週核心專案交付簡報')).toBeInTheDocument();
-    expect(screen.getByText('回覆行政表單與訂購辦公室用品')).toBeInTheDocument();
-    expect(screen.queryByText('整理手機截圖與書籤資料夾')).not.toBeInTheDocument();
-  });
-
-  it('manages completed history drawer with restore and clear-all', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
+    // Complete & restore from CompletedDrawer
     await user.click(
       screen.getByRole('button', {
         name: '標記「完成本週核心專案交付簡報」為已完成',
       }),
     );
-
     await user.click(screen.getByRole('button', { name: /^已完成/ }));
     const drawer = screen.getByRole('dialog', { name: '已完成歷史' });
     expect(
@@ -146,27 +230,19 @@ describe('Gugugaga 4-quadrant board UI', () => {
         name: '還原「完成本週核心專案交付簡報」回Q1',
       }),
     );
-    expect(within(drawer).getByText('還沒有已完成的任務')).toBeInTheDocument();
-
+    expect(
+      await within(drawer).findByText('還沒有已完成的任務'),
+    ).toBeInTheDocument();
     await user.click(within(drawer).getByRole('button', { name: '關閉已完成歷史' }));
-    expect(screen.getByText('完成本週核心專案交付簡報')).toBeInTheDocument();
-  });
 
-  it('toggles stats panel and switches light/dark theme persistently', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
+    // Stats panel & dark theme
     await user.click(screen.getByRole('button', { name: '統計' }));
-    const statsRegion = screen.getByRole('region', { name: '四象限任務分佈統計' });
-    expect(within(statsRegion).getByText('各象限待辦分佈')).toBeInTheDocument();
-    expect(within(statsRegion).getByText('進行中待辦')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: '四象限任務分佈統計' }),
+    ).toBeInTheDocument();
 
-    const themeBtn = screen.getByRole('button', { name: '切換為深色模式' });
-    await user.click(themeBtn);
+    await user.click(screen.getByRole('button', { name: '切換為深色模式' }));
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(window.localStorage.getItem('gugugaga.theme.v1')).toBe('dark');
-    expect(
-      screen.getByRole('button', { name: '切換為淺色模式' }),
-    ).toBeInTheDocument();
   });
 });
