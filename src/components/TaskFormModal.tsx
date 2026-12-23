@@ -108,6 +108,7 @@ function TaskFormBody({
             ref={titleInputRef}
             id={titleFieldId}
             type="text"
+            maxLength={200}
             autoFocus
             value={title}
             onChange={(event) => {
@@ -238,6 +239,7 @@ function TaskFormBody({
           <textarea
             id={notesFieldId}
             rows={3}
+            maxLength={2000}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             placeholder="補充具體下一步、參考資訊或委派對象…"
