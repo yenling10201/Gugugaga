@@ -1,31 +1,60 @@
-import { useState } from 'react';
-import { AlertCircle, CheckCircle2, LayoutGrid, Plus, Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import { CompletedDrawer } from './components/CompletedDrawer';
+import { FilterBar } from './components/FilterBar';
+import { HeaderBar } from './components/HeaderBar';
 import { QuadrantBoard } from './components/QuadrantBoard';
+import { StatsPanel } from './components/StatsPanel';
 import { TaskFormModal } from './components/TaskFormModal';
 import { UndoToast } from './components/UndoToast';
-import type { QuadrantId, Task, TaskDraft } from './domain/types';
+import { DEFAULT_TASK_FILTER } from './domain/taskOps';
+import type { QuadrantId, Task, TaskDraft, TaskFilter } from './domain/types';
 import { useTaskBoard } from './hooks/useTaskBoard';
+import { useTheme } from './hooks/useTheme';
 
 export function App() {
+  const [filter, setFilter] = useState<TaskFilter>(DEFAULT_TASK_FILTER);
+  const [showStats, setShowStats] = useState(false);
+  const [completedOpen, setCompletedOpen] = useState(false);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalQuadrant, setModalQuadrant] = useState<QuadrantId>('q1');
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+
+  const { theme, toggleTheme } = useTheme();
   const {
     isSampleData,
     todayDate,
     activeTasksByQuadrant,
+    completedTasks,
+    availableTags,
     stats,
     latestUndo,
     addTask,
     updateTask,
     moveTask,
     completeTask,
+    restoreTask,
     deleteTask,
+    clearCompleted,
     clearSampleData,
     undoLastAction,
     dismissUndo,
-  } = useTaskBoard();
+  } = useTaskBoard(filter);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalQuadrant, setModalQuadrant] = useState<QuadrantId>('q1');
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const isFiltering =
+    filter.query.trim().length > 0 ||
+    filter.tag !== null ||
+    filter.due !== 'all';
+
+  const visibleActiveCount = useMemo(
+    () =>
+      activeTasksByQuadrant.q1.length +
+      activeTasksByQuadrant.q2.length +
+      activeTasksByQuadrant.q3.length +
+      activeTasksByQuadrant.q4.length,
+    [activeTasksByQuadrant],
+  );
 
   const openCreateModal = (quadrant: QuadrantId = 'q1') => {
     setEditingTask(null);
@@ -52,55 +81,24 @@ export function App() {
     }
   };
 
+  const handleTagClick = (tag: string) => {
+    setFilter((prev) => ({
+      ...prev,
+      tag: prev.tag === tag ? null : tag,
+    }));
+  };
+
   return (
-    <div className="min-h-dvh bg-[#f6f6f3] text-stone-900 dark:bg-[#111214] dark:text-stone-100">
-      <header className="sticky top-0 z-20 border-b border-stone-200/80 bg-[#f6f6f3]/90 backdrop-blur-md dark:border-stone-800/80 dark:bg-[#111214]/90">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-900 text-white shadow-xs dark:bg-stone-100 dark:text-stone-900">
-              <LayoutGrid className="h-4.5 w-4.5" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                Gugugaga 四象限任務管理
-              </h1>
-              <p className="text-xs text-stone-500 dark:text-stone-400">
-                依緊急與重要程度聚焦待辦，拖拉即可重新歸類
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="hidden items-center gap-2 text-xs font-medium text-stone-600 sm:flex dark:text-stone-300">
-              <span className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 tabular-nums dark:border-stone-800 dark:bg-stone-900">
-                待辦 <strong>{stats.totalActive}</strong>
-              </span>
-              {stats.overdueCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 tabular-nums text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
-                  <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  已逾期 <strong>{stats.overdueCount}</strong>
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 tabular-nums dark:border-stone-800 dark:bg-stone-900">
-                <CheckCircle2
-                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-                  aria-hidden="true"
-                />
-                已完成 <strong>{stats.totalCompleted}</strong>
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => openCreateModal('q1')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white dark:focus-visible:outline-stone-100"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>新增任務</span>
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-dvh bg-[#f6f6f3] text-stone-900 transition-colors dark:bg-[#111214] dark:text-stone-100">
+      <HeaderBar
+        stats={stats}
+        theme={theme}
+        showStats={showStats}
+        onToggleStats={() => setShowStats((prev) => !prev)}
+        onOpenCompleted={() => setCompletedOpen(true)}
+        onToggleTheme={toggleTheme}
+        onAddClick={() => openCreateModal('q1')}
+      />
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 pt-5 pb-20 sm:px-6">
         {isSampleData && (
@@ -127,14 +125,27 @@ export function App() {
           </div>
         )}
 
+        {showStats && <StatsPanel stats={stats} />}
+
+        <FilterBar
+          filter={filter}
+          availableTags={availableTags}
+          stats={stats}
+          visibleActiveCount={visibleActiveCount}
+          onChange={setFilter}
+          onReset={() => setFilter(DEFAULT_TASK_FILTER)}
+        />
+
         <QuadrantBoard
           activeTasksByQuadrant={activeTasksByQuadrant}
           todayDate={todayDate}
+          isFiltering={isFiltering}
           onAddClick={openCreateModal}
           onComplete={completeTask}
           onEdit={openEditModal}
           onDelete={deleteTask}
           onMove={moveTask}
+          onTagClick={handleTagClick}
         />
       </main>
 
@@ -144,6 +155,15 @@ export function App() {
         editingTask={editingTask}
         onClose={closeModal}
         onSubmit={handleSubmitTask}
+      />
+
+      <CompletedDrawer
+        isOpen={completedOpen}
+        tasks={completedTasks}
+        onClose={() => setCompletedOpen(false)}
+        onRestore={restoreTask}
+        onDelete={deleteTask}
+        onClearAll={clearCompleted}
       />
 
       <UndoToast

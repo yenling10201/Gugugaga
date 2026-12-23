@@ -22,6 +22,7 @@ export interface TaskCardProps {
   onMove: (id: string, quadrant: QuadrantId) => void;
   onDragStart: (taskId: string) => void;
   onDragEnd: () => void;
+  onTagClick?: (tag: string) => void;
 }
 
 export function TaskCard({
@@ -34,6 +35,7 @@ export function TaskCard({
   onMove,
   onDragStart,
   onDragEnd,
+  onTagClick,
 }: TaskCardProps) {
   const dueStatus = getDueStatus(task.dueDate, todayDate);
   const dueLabel = formatRelativeDueLabel(task.dueDate, todayDate);
@@ -105,14 +107,25 @@ export function TaskCard({
                 </span>
               )}
 
-              {task.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300"
-                >
-                  #{tag}
-                </span>
-              ))}
+              {task.tags.map((tag) =>
+                onTagClick ? (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => onTagClick(tag)}
+                    className="inline-flex items-center rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-600 transition-colors hover:bg-stone-200 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-900 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 dark:hover:text-stone-100"
+                  >
+                    #{tag}
+                  </button>
+                ) : (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                  >
+                    #{tag}
+                  </span>
+                ),
+              )}
             </div>
           )}
         </div>
