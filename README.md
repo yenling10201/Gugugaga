@@ -2,15 +2,27 @@
 
 以**艾森豪矩陣（Eisenhower Matrix）**為核心的四象限待辦整理工具，幫助你專注在真正重要且緊急的事情上。
 
-## 核心功能（開發規劃）
+## 技術棧
 
-- **四象限分類與行動指引**：Q1 立刻做、Q2 排程做、Q3 委派／簡化、Q4 延後／刪除
-- **任務 CRUD 與跨象限拖拉**：支援拖拉與快速選單移動象限
-- **到期日警示**：逾期（紅）與 3 天內即將到期（琥珀）視覺標示，同象限自動依到期日排序
-- **搜尋與標籤篩選**：關鍵字、標籤、到期狀態快速過濾
-- **已完成歷史、Undo 與統計**：勾選完成立即收納、支援復原與四象限分佈統計
-- **淺色／深色模式**：尊重系統偏好並保留個人切換設定
+- **Frontend**：Vite + React + TypeScript + Tailwind CSS
+- **Testing & Quality**：Vitest + React Testing Library + ESLint + TypeScript Strict Mode
 
-## 開發進度
+## 快速開始
 
-專案採用小步交付（Small PRs）與測試護欄先行策略推進，詳見 `AGENTS.md`（將於 PR #1 建立）。
+```bash
+npm install
+npm run dev
+```
+
+## 驗證指令
+
+```bash
+npm run lint       # ESLint 靜態檢查
+npm run typecheck  # TypeScript 嚴格型別檢查
+npm test           # Vitest 單元與元件測試
+npm run build      # 正式環境打包驗證
+```
+
+## 開發規範
+
+詳細的目錄邊界、防呆規範與 Small PRs 交付標準，請參閱 [AGENTS.md](./AGENTS.md)。
