@@ -77,8 +77,8 @@ export function QuadrantColumn({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={[
-        'flex min-h-[300px] flex-col rounded-2xl border bg-[#fbfbfa] p-4 transition-all duration-150',
-        'border-stone-200/90 dark:border-stone-800/90 dark:bg-[#15171a]',
+        'flex min-h-[300px] flex-col rounded-2xl border bg-[#EBE2D3] p-4 transition-all duration-150',
+        'border-[#DBD0BE] dark:border-stone-800/90 dark:bg-[#15171a]',
         isDragOver ? styles.dropRingClass : '',
       ].join(' ')}
     >
@@ -96,7 +96,7 @@ export function QuadrantColumn({
             </span>
             <h2
               id={`quadrant-heading-${quadrant.id}`}
-              className="text-base font-semibold tracking-tight text-stone-900 dark:text-stone-100"
+              className="text-base font-semibold tracking-tight text-[#3A2E27] dark:text-stone-100"
             >
               {quadrant.title}
             </h2>
@@ -106,7 +106,7 @@ export function QuadrantColumn({
               {quadrant.actionLabel}
             </span>
           </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
+          <p className="text-xs text-[#6E5D50] dark:text-stone-400">
             {quadrant.description}
           </p>
         </div>
@@ -114,7 +114,7 @@ export function QuadrantColumn({
         <div className="flex shrink-0 items-center gap-2">
           <span
             aria-label={`${quadrant.title}共 ${tasks.length} 筆待辦`}
-            className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-stone-200/70 px-2 text-xs font-semibold tabular-nums text-stone-700 dark:bg-stone-800 dark:text-stone-200"
+            className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#DFD5C5] px-2 text-xs font-semibold tabular-nums text-[#4E3F35] dark:bg-stone-800 dark:text-stone-200"
           >
             {tasks.length}
           </span>
@@ -122,7 +122,7 @@ export function QuadrantColumn({
             type="button"
             onClick={() => onAddClick(quadrant.id)}
             aria-label={`在${quadrant.code} ${quadrant.title}新增任務`}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600 dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:outline-stone-100"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#D5C9B6] bg-[#FAF6EE] text-[#5F4F43] transition-colors hover:border-[#C2B39D] hover:bg-[#F3ECE1] hover:text-[#3A2E27] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A3F2E] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-600 dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:outline-stone-100"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -135,11 +135,11 @@ export function QuadrantColumn({
             className={[
               'flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center transition-colors',
               isDragOver
-                ? 'border-stone-400 bg-white/80 dark:border-stone-500 dark:bg-stone-900/60'
-                : 'border-stone-200/90 bg-white/40 dark:border-stone-800 dark:bg-stone-900/20',
+                ? 'border-[#A99681] bg-[#FAF6EE]/85 dark:border-stone-500 dark:bg-stone-900/60'
+                : 'border-[#D4C7B4] bg-[#F5EFE4]/55 dark:border-stone-800 dark:bg-stone-900/20',
             ].join(' ')}
           >
-            <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
+            <p className="text-xs font-medium text-[#6E5D50] dark:text-stone-400">
               {isDragOver
                 ? `放開以移至 ${quadrant.code}（${quadrant.actionLabel}）`
                 : isFiltering
@@ -150,7 +150,7 @@ export function QuadrantColumn({
               <button
                 type="button"
                 onClick={() => onAddClick(quadrant.id)}
-                className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+                className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-[#D5C9B6] bg-[#FAF6EE] px-2.5 py-1.5 text-xs font-medium text-[#4E3F35] transition-colors hover:bg-[#F3ECE1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A3F2E] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>新增至此象限</span>
