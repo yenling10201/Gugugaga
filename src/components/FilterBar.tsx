@@ -33,12 +33,12 @@ export function FilterBar({
   return (
     <section
       aria-label="搜尋與篩選條件"
-      className="space-y-3 rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-stone-800 dark:bg-[#191b1f]"
+      className="space-y-3 rounded-2xl border border-[#DFD5C5] bg-[#FAF6EE] p-3.5 shadow-[0_1px_2px_rgba(74,54,42,0.05)] dark:border-stone-800 dark:bg-[#191b1f]"
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="relative flex-1 md:max-w-md">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-stone-500"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8A796B] dark:text-stone-500"
             aria-hidden="true"
           />
           <input
@@ -49,14 +49,14 @@ export function FilterBar({
             }
             placeholder="搜尋任務標題、備註或標籤…"
             aria-label="搜尋任務"
-            className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pr-9 pl-9 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900/15 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-stone-300 dark:focus:bg-stone-950"
+            className="w-full rounded-xl border border-[#DDD2C0] bg-[#F4EDE2] py-2 pr-9 pl-9 text-sm text-[#3A2E27] placeholder:text-[#8A796B] transition-colors focus:border-[#6D4D39] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#6D4D39]/20 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-stone-300 dark:focus:bg-stone-950"
           />
           {filter.query && (
             <button
               type="button"
               onClick={() => onChange({ ...filter, query: '' })}
               aria-label="清除搜尋關鍵字"
-              className="absolute top-1/2 right-2.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-stone-400 hover:bg-stone-200 hover:text-stone-700 dark:hover:bg-stone-700 dark:hover:text-stone-200"
+              className="absolute top-1/2 right-2.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-[#8A796B] hover:bg-[#E5DAC8] hover:text-[#3A2E27] dark:hover:bg-stone-700 dark:hover:text-stone-200"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -84,10 +84,10 @@ export function FilterBar({
                 aria-pressed={active}
                 onClick={() => onChange({ ...filter, due: option.value })}
                 className={[
-                  'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100',
+                  'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A3F2E] dark:focus-visible:outline-stone-100',
                   active
-                    ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800',
+                    ? 'border-[#5A3F2E] bg-[#5A3F2E] text-[#FAF6EE] dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+                    : 'border-[#DDD2C0] bg-[#F3ECE1] text-[#524339] hover:bg-[#EAE0D0] hover:text-[#3A2E27] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800',
                 ].join(' ')}
               >
                 <span>{option.label}</span>
@@ -96,10 +96,10 @@ export function FilterBar({
                     className={[
                       'inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums',
                       active
-                        ? 'bg-white/20 text-white dark:bg-stone-900/20 dark:text-stone-900'
+                        ? 'bg-[#FAF6EE]/20 text-[#FAF6EE] dark:bg-stone-900/20 dark:text-stone-900'
                         : option.value === 'overdue'
-                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                          ? 'bg-[#F3DDE0] text-[#8B323D] dark:bg-[#4A2026] dark:text-[#F2BCC2]'
+                          : 'bg-[#F2E3D3] text-[#7A491D] dark:bg-[#3F2916] dark:text-[#F0CCA8]',
                     ].join(' ')}
                   >
                     {badgeCount}
@@ -112,11 +112,11 @@ export function FilterBar({
       </div>
 
       {(availableTags.length > 0 || isFiltered) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 dark:border-stone-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8DFD0] pt-2.5 dark:border-stone-800/80">
           <div className="flex flex-wrap items-center gap-1.5">
             {availableTags.length > 0 && (
               <>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-stone-500 dark:text-stone-400">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6E5D50] dark:text-stone-400">
                   <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                   標籤：
                 </span>
@@ -131,10 +131,10 @@ export function FilterBar({
                         onChange({ ...filter, tag: selected ? null : tag })
                       }
                       className={[
-                        'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100',
+                        'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5A3F2E] dark:focus-visible:outline-stone-100',
                         selected
-                          ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                          : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800',
+                          ? 'border-[#5A3F2E] bg-[#5A3F2E] text-[#FAF6EE] dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+                          : 'border-[#DDD2C0] bg-[#F3ECE1] text-[#524339] hover:bg-[#EAE0D0] hover:text-[#3A2E27] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800',
                       ].join(' ')}
                     >
                       #{tag}
@@ -146,14 +146,14 @@ export function FilterBar({
           </div>
 
           {isFiltered && (
-            <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+            <div className="flex items-center gap-2 text-xs text-[#6E5D50] dark:text-stone-400">
               <span className="tabular-nums">
-                顯示 <strong className="text-stone-800 dark:text-stone-200">{visibleActiveCount}</strong> / {stats.totalActive} 筆待辦
+                顯示 <strong className="text-[#3A2E27] dark:text-stone-200">{visibleActiveCount}</strong> / {stats.totalActive} 筆待辦
               </span>
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-1 rounded-md border border-stone-200 bg-white px-2 py-1 font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+                className="inline-flex items-center gap-1 rounded-md border border-[#DDD2C0] bg-[#F4EDE2] px-2 py-1 font-medium text-[#4E3F35] transition-colors hover:bg-[#EAE0D0] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5A3F2E] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
                 <span>清除篩選</span>

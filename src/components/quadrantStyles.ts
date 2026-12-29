@@ -2,6 +2,7 @@ import type { DueStatus, QuadrantId } from '../domain/types';
 
 export interface QuadrantVisualTokens {
   dotClass: string;
+  barClass: string;
   badgeClass: string;
   actionPillClass: string;
   dropRingClass: string;
@@ -10,56 +11,56 @@ export interface QuadrantVisualTokens {
 
 export const QUADRANT_STYLES: Record<QuadrantId, QuadrantVisualTokens> = {
   q1: {
-    dotClass: 'bg-rose-600 dark:bg-rose-400',
+    dotClass: 'bg-[#C66D76] dark:bg-[#DF8A93]',
+    barClass: 'bg-[#C66D76] dark:bg-[#DF8A93]',
     badgeClass:
-      'bg-rose-50 text-rose-800 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-900',
-    actionPillClass:
-      'bg-rose-600/10 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300',
+      'bg-[#F3DDE0] text-[#7D2E38] border-[#DFB6BC] dark:bg-[#4A2026]/70 dark:text-[#F2BCC2] dark:border-[#7A353E]',
+    actionPillClass: 'hl-mark hl-mark-q1 text-[#7D2E38] dark:text-[#F2BCC2]',
     dropRingClass:
-      'ring-2 ring-rose-500/70 bg-rose-50/40 dark:bg-rose-950/25',
+      'ring-2 ring-[#C66D76]/65 bg-[#F4E4E6]/80 dark:ring-[#DF8A93]/70 dark:bg-[#4A2026]/30',
     selectedCardClass:
-      'border-rose-500 bg-rose-50/60 dark:border-rose-400 dark:bg-rose-950/40',
+      'border-[#C66D76] bg-[#F5E4E6]/75 dark:border-[#DF8A93] dark:bg-[#4A2026]/45',
   },
   q2: {
-    dotClass: 'bg-sky-600 dark:bg-sky-400',
+    dotClass: 'bg-[#6E8F74] dark:bg-[#8CB393]',
+    barClass: 'bg-[#6E8F74] dark:bg-[#8CB393]',
     badgeClass:
-      'bg-sky-50 text-sky-800 border-sky-200/80 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-900',
-    actionPillClass:
-      'bg-sky-600/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300',
+      'bg-[#E2ECE3] text-[#2E4D35] border-[#BED1C1] dark:bg-[#1E3624]/70 dark:text-[#C0DFC5] dark:border-[#395D41]',
+    actionPillClass: 'hl-mark hl-mark-q2 text-[#2E4D35] dark:text-[#C0DFC5]',
     dropRingClass:
-      'ring-2 ring-sky-500/70 bg-sky-50/40 dark:bg-sky-950/25',
+      'ring-2 ring-[#6E8F74]/65 bg-[#E6EFE7]/80 dark:ring-[#8CB393]/70 dark:bg-[#1E3624]/30',
     selectedCardClass:
-      'border-sky-500 bg-sky-50/60 dark:border-sky-400 dark:bg-sky-950/40',
+      'border-[#6E8F74] bg-[#E6EFE7]/75 dark:border-[#8CB393] dark:bg-[#1E3624]/45',
   },
   q3: {
-    dotClass: 'bg-amber-600 dark:bg-amber-400',
+    dotClass: 'bg-[#B67B48] dark:bg-[#D49B68]',
+    barClass: 'bg-[#B67B48] dark:bg-[#D49B68]',
     badgeClass:
-      'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-900',
-    actionPillClass:
-      'bg-amber-600/10 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300',
+      'bg-[#F2E3D3] text-[#6E421B] border-[#DEC1A4] dark:bg-[#3F2916]/70 dark:text-[#F0CCA8] dark:border-[#6E4826]',
+    actionPillClass: 'hl-mark hl-mark-q3 text-[#6E421B] dark:text-[#F0CCA8]',
     dropRingClass:
-      'ring-2 ring-amber-500/70 bg-amber-50/40 dark:bg-amber-950/25',
+      'ring-2 ring-[#B67B48]/65 bg-[#F4E7D9]/80 dark:ring-[#D49B68]/70 dark:bg-[#3F2916]/30',
     selectedCardClass:
-      'border-amber-500 bg-amber-50/60 dark:border-amber-400 dark:bg-amber-950/40',
+      'border-[#B67B48] bg-[#F4E7D9]/75 dark:border-[#D49B68] dark:bg-[#3F2916]/45',
   },
   q4: {
-    dotClass: 'bg-stone-500 dark:bg-stone-400',
+    dotClass: 'bg-[#8F857A] dark:bg-[#A39A90]',
+    barClass: 'bg-[#8F857A] dark:bg-[#A39A90]',
     badgeClass:
-      'bg-stone-100 text-stone-700 border-stone-200/80 dark:bg-stone-800/80 dark:text-stone-200 dark:border-stone-700',
-    actionPillClass:
-      'bg-stone-500/10 text-stone-700 dark:bg-stone-400/15 dark:text-stone-300',
+      'bg-[#E7E1D8] text-[#4E463F] border-[#D0C7BC] dark:bg-[#2C2926]/80 dark:text-[#D7D1CA] dark:border-[#4A453F]',
+    actionPillClass: 'hl-mark hl-mark-q4 text-[#4E463F] dark:text-[#D7D1CA]',
     dropRingClass:
-      'ring-2 ring-stone-500/70 bg-stone-100/60 dark:bg-stone-800/40',
+      'ring-2 ring-[#8F857A]/65 bg-[#EAE4DC]/85 dark:ring-[#A39A90]/70 dark:bg-[#2C2926]/45',
     selectedCardClass:
-      'border-stone-500 bg-stone-100/80 dark:border-stone-400 dark:bg-stone-800/60',
+      'border-[#8F857A] bg-[#EAE4DC]/80 dark:border-[#A39A90] dark:bg-[#2C2926]/60',
   },
 };
 
 export const DUE_STATUS_STYLES: Record<Exclude<DueStatus, 'none'>, string> = {
   overdue:
-    'bg-rose-50 text-rose-700 border-rose-200/90 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-900/80',
+    'bg-[#F5E0E2] text-[#8B323D] border-[#DFB5BA] dark:bg-[#4A2026]/70 dark:text-[#F2BCC2] dark:border-[#7A353E]',
   'due-soon':
-    'bg-amber-50 text-amber-800 border-amber-200/90 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-900/80',
+    'bg-[#F4E5D2] text-[#7A491D] border-[#DFC09C] dark:bg-[#3F2916]/70 dark:text-[#F0CCA8] dark:border-[#6E4826]',
   upcoming:
-    'bg-stone-100 text-stone-600 border-stone-200/80 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700',
+    'bg-[#EAE3D7] text-[#5B4F45] border-[#D7CCB9] dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700',
 };

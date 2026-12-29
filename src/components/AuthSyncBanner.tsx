@@ -32,7 +32,7 @@ export function AuthSyncBanner({
       {(auth.authError || syncError) && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DFB5BA] bg-[#F5E2E4] px-4 py-3 text-sm text-[#7D2E38] dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200"
         >
           <div className="flex items-start gap-2">
             <AlertCircle
@@ -61,7 +61,7 @@ export function AuthSyncBanner({
               onClearSyncError();
             }}
             aria-label="關閉錯誤提示"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/60"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg hover:bg-[#EBD0D3] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#8B323D] dark:hover:bg-rose-900/60"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -71,11 +71,11 @@ export function AuthSyncBanner({
       {isPreviewMode && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200/90 bg-white px-4 py-3 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-stone-800 dark:bg-[#191b1f]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DFD5C5] bg-[#FAF6EE] px-4 py-3 text-sm shadow-[0_1px_2px_rgba(74,54,42,0.05)] dark:border-stone-800 dark:bg-[#191b1f]"
         >
-          <div className="flex items-center gap-2.5 text-stone-700 dark:text-stone-200">
+          <div className="flex items-center gap-2.5 text-[#4E3F35] dark:text-stone-200">
             <Cloud
-              className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400"
+              className="h-4 w-4 shrink-0 text-[#5F8065] dark:text-[#8CB393]"
               aria-hidden="true"
             />
             <span>
@@ -89,7 +89,7 @@ export function AuthSyncBanner({
                 href={auth.standaloneUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#D5C8B5] bg-[#F3ECE1] px-3 py-1.5 text-xs font-semibold text-[#4E3F35] transition-colors hover:bg-[#EAE0D0] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
               >
                 <span>Open in Browser to Sign In</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -101,7 +101,7 @@ export function AuthSyncBanner({
               onClick={() => {
                 void auth.signIn();
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-stone-800 disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#5A3F2E] px-3 py-1.5 text-xs font-semibold text-[#FAF6EE] transition-colors hover:bg-[#493224] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A3F2E] dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
             >
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{auth.signingIn ? '登入中…' : 'Google 登入同步'}</span>
@@ -113,11 +113,11 @@ export function AuthSyncBanner({
       {!isPreviewMode && !isCloudSyncing && totalTasks === 0 && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200/90 bg-white px-4 py-3 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-stone-800 dark:bg-[#191b1f]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DFD5C5] bg-[#FAF6EE] px-4 py-3 text-sm shadow-[0_1px_2px_rgba(74,54,42,0.05)] dark:border-stone-800 dark:bg-[#191b1f]"
         >
-          <div className="flex items-center gap-2 text-stone-700 dark:text-stone-200">
+          <div className="flex items-center gap-2 text-[#4E3F35] dark:text-stone-200">
             <Sparkles
-              className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+              className="h-4 w-4 shrink-0 text-[#B67B48] dark:text-[#D49B68]"
               aria-hidden="true"
             />
             <span>
@@ -127,7 +127,7 @@ export function AuthSyncBanner({
           <button
             type="button"
             onClick={onSeedSamples}
-            className="shrink-0 rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+            className="shrink-0 rounded-lg border border-[#D5C8B5] bg-[#F3ECE1] px-3 py-1.5 text-xs font-semibold text-[#4E3F35] transition-colors hover:bg-[#EAE0D0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A3F2E] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
           >
             載入 4 筆範例任務
           </button>

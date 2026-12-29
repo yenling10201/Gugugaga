@@ -106,7 +106,7 @@ function AppShell({
   };
 
   return (
-    <div className="min-h-dvh bg-[#f6f6f3] text-stone-900 transition-colors dark:bg-[#111214] dark:text-stone-100">
+    <div className="min-h-dvh bg-[#F3ECE1] text-[#3A2E27] transition-colors dark:bg-[#111214] dark:text-stone-100">
       <HeaderBar
         stats={stats}
         theme={theme}
